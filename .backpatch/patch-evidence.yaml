@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 1.8.5-backpatch-00001
+baseline: v1.8.4+backpatch.baseline
+fixes:
+  - cve: CVE-2026-102422
+    upstream_fix_url: https://github.com/ljharb/shell-quote/commit/6002b2ed90c6b83095eb272b6b0adaf3a172b0bc
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-102422
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-shell-quote/commit/717c1be
+    basis: adapted
+    artifacts:
+      - shell-quote
+    note: "New in this release; upstream's fix in 1.11.0, adapted to 1.8.4. It closes the advisory: shell-quote: `quote()` command injection via a line terminator in a token after a `{ comment }` token."
+tests:
+  commit: 717c1be68c34b72ec5b9c239d9914b9f6d07cf0a
+  command: npm pack --ignore-scripts, then tape 'test/**/*.js' in the tested tree with the packed files laid over, each TAP assertion recorded into the JUnit report
+  runtime: Node.js v22.16.0, macOS 27.2 arm64
+  report: shell-quote-1.8.5-backpatch-00001-tests.zip
+  report_sha256: 1be101a901273389c5b052787dbf77441e9e82c05fe40872b15307b77a2c4eeb
+  result: pass
+  note: "upstream's tape suite (test/**/*.js) on the packed package's files at the tested commit: 175 tests, 175 passed, 0 failed, 0 skipped. The CVE tests (test/quote.js), with this release's production lines reverted at the tested commit: 70 tests, 64 passed, 6 failed, 0 skipped; with them: 70 tests, 70 passed, 0 failed, 0 skipped. Built with no build step, npm pack --ignore-scripts in a directory named shell-quote, 14 of npmjs's 17 files for 1.8.4 are identical; the rest are package.json, quote.js, test/quote.js. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
