@@ -48,3 +48,36 @@ test('parse shell commands', function (t) {
 
 	t.end();
 });
+
+test('parse stays linear in token count (GHSA-395f-4hp3-45gv)', function (t) {
+	// the old concat-in-reduce finalizer was O(n^2): this many tokens took
+	// ~minutes, so under the unfixed code this test hangs rather than passes
+	var n = 2e5;
+	var input = new Array(n + 1).join('x '); // avoid String#repeat for old engines
+
+	var words = parse(input);
+	t.equal(words.length, n, 'every token is returned');
+	t.equal(words[0], 'x', 'first token is correct');
+	t.equal(words[n - 1], 'x', 'last token is correct');
+
+	var withEnv = parse(input, function () { return 'v'; });
+	t.equal(withEnv.length, n, 'env-function path returns every token');
+
+	t.end();
+});
+
+test('parse finishes 40000 tokens within a time bound (GHSA-395f-4hp3-45gv)', function (t) {
+	// quadratic finalizing takes several seconds per call here; linear takes tens of milliseconds
+	var n = 4e4;
+	var input = new Array(n + 1).join('x ');
+
+	var start = Date.now();
+	t.equal(parse(input).length, n, 'every token is returned');
+	t.ok(Date.now() - start < 1500, 'plain parse within 1500 ms');
+
+	start = Date.now();
+	t.equal(parse(input, function () { return 'v'; }).length, n, 'env-function path returns every token');
+	t.ok(Date.now() - start < 1500, 'env-function parse within 1500 ms');
+
+	t.end();
+});
